@@ -1,70 +1,118 @@
 @extends('layouts.app')
+
 @section('content')
+    \<div class="container borderd" style="box-shadow: 1px 2px 10px; padding: 25px;">
 
+        ```
+        <h1 class="text-center">Course Fees</h1>
 
-    <div class="container borderd" style="box-shadow: 1px 2px 10px">
-        <h1 class="text-center">Course</h1>
         @foreach ($errors->all() as $e)
             <div class="alert alert-danger">{{ $e }}</div>
         @endforeach
-        <form method="post" action="/course/">
+
+        @if (session('grt'))
+            <div class="alert alert-success">{{ session('grt') }}</div>
+        @endif
+
+        <form method="POST" action="{{ url('/fees') }}">
             @csrf
-            {{$scinfo}}
-            <div class="mb-3">
-                <h4><label for="name" style="color: #960dad">Course Name:</label></h4>
-                <input type="text" class="form-control" readonly id="name" placeholder="Enter Course Name"
-                    required value="{{$scinfo['name']}}">
-            </div>
+
+            <input type="hidden" name="student_course_id" value="{{ $scinfo->id }}">
+            <input type="hidden" name="student_id" value="{{ $scinfo->student_id }}">
+            <input type="hidden" name="name" value="{{ $scinfo->name }}">
 
             <div class="mb-3">
-                <h4><label for="fees" style="color: #960dad"> Course Fees:</label></h4>
-                <input type="number" class="form-control" id="fees" value="{{$scinfo['fees']}}" placeholder="Enter Fees" required>
-            </div>
-
-            <div class="mb-3">
-                <h4><label for="discount" style="color: #960dad"> Discount:</label></h4>
-                <input type="number" class="form-control" id="discount" value="{{$scinfo['discount']}}" readonly placeholder="Enter Discount">
-            </div>
-
-            <div class="mb-3">
-                <h4><label for="deposite" style="color: #960dad">Deopsite:</label></h4>
-                <input type="number" class="form-control" id="deposite" value="{{$scinfo['']}}"  placeholder="Enter Depostie Amount">
-            </div>
-            <div class="mb-3">
-                <h4><label for="finalprice" style="color: #960dad">Fees to Be Submitted:</label></h4>
-                <input type="number" class="form-control" id="finalprice" disabled value="{{$scinfo['finalprice']}}" >
-            </div>
-            @php
-                $feestobesubmitted=$scinfo['finalprice'];
-                @endphp
-                @foreach ($scubfo->submittedFees as $feesinfo )
-                @php
-                    $feestobesybmitted-=$feesinfo['fees']
-                @endphp
-                <div class="mb-3">
-                    <label for="submitedfees">Submited Fees({{$feesinfo->dateofsubmit}})</label>
-                    <input type="number" class="form-control" disabled value="{{$feesinfo['fees']}}">
-                </div>
-               @endforeach
-               <div class="mb-3">
-                <label for="">Deposite</label>
-                <input type="number" class="form-control" placeholder="Enter Deposite Amount" id="dp" onchange="df.value=finalprice.value-this.value-{{$feestobesubmitted}}" onkeyup="df.value=finalprice.value-this.value-{{$feestobesubmitted}}" max="{{$scinfo['finalprice']}}" name="fees" >
-               </div>
-               <div class="mb-3">
-                <label for="df">Due Fees:</label>
-                <input type="number" placeholder="Due Fees" id="df" value="{{$feestobesubmitted}}" class="form-control" >
-               </div>
-               <div class="mb-3">Date Of Fees Submit:</div>
-               <input type="date" class="form-control" placeholder="Dateofsubmit" value="{{date('Y-m-d')}}">
-            </h4>
-            <div class="mb-3 text-center " id="btn">
+                <h4>
+                    <label style="color: #960dad">Course Name:</label>
                 </h4>
-                <button class="button-73">SAVE</button>
-            </div><br>
+
+                <input type="text" class="form-control" readonly value="{{ $scinfo->name }}">
+            </div>
+
+            <div class="mb-3">
+                <h4>
+                    <label style="color: #960dad">Course Fees:</label>
+                </h4>
+
+                <input type="number" class="form-control" readonly value="{{ $scinfo->fees }}">
+            </div>
+
+            <div class="mb-3">
+                <h4>
+                    <label style="color: #960dad">Discount:</label>
+                </h4>
+
+                <input type="number" class="form-control" readonly value="{{ $scinfo->discount }}">
+            </div>
+
+            <div class="mb-3">
+                <h4>
+                    <label style="color: #960dad">Final Fees:</label>
+                </h4>
+
+                <input type="number" class="form-control" id="finalprice" readonly value="{{ $scinfo->finalprice }}">
+            </div>
+
+            @php
+                $feestobesubmitted = (float) $scinfo->finalprice;
+            @endphp
+
+            @foreach ($scinfo->submittedFees as $feesinfo)
+                @php
+                    $feestobesubmitted -= (float) $feesinfo->fees;
+                @endphp
+
+                <div class="mb-3">
+                    <label>Submitted Fees ({{ $feesinfo->dateofsubmit }})</label>
+
+                    <input type="number" class="form-control" readonly value="{{ $feesinfo->fees }}">
+                </div>
+            @endforeach
+
+            <div class="mb-3">
+                <label>Deposit Amount:</label>
+
+                <input type="number" class="form-control" placeholder="Enter Deposit Amount" id="dp" name="fees"
+                    min="1" max="{{ max(0, $feestobesubmitted) }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Due Fees:</label>
+
+                <input type="number" id="df" class="form-control" readonly
+                    value="{{ max(0, $feestobesubmitted) }}">
+            </div>
+
+            <div class="mb-3">
+                <label>Date Of Fees Submit:</label>
+
+                <input type="date" class="form-control" name="dateofsubmit" value="{{ date('Y-m-d') }}" required>
+            </div>
+
+            <div class="mb-3 text-center">
+                <button type="submit" class="button-73">
+                    SAVE
+                </button>
+            </div>
 
         </form>
+        ```
+
+        \
     </div>
-    <style>
+
+    \
+    <script>
+        const depositInput = document.getElementById('dp');
+        const dueInput = document.getElementById('df');
+        const remainingFees = Number(dueInput.value);
+        depositInput.addEventListener('input', function() {
+            let deposit = Number(this.value) || 0;
+            dueInput.value = Math.max(0, remainingFees - deposit);
+        });\
+    </script>
+
+    \<style>
         .button-73 {
             appearance: none;
             background-color: #FFFFFF;
@@ -79,53 +127,26 @@
             font-size: 1.2rem;
             font-weight: 700;
             letter-spacing: -.24px;
-            margin: 0;
-            outline: none;
             padding: 1rem 1.3rem;
-            quotes: auto;
             text-align: center;
-            text-decoration: none;
             transition: all .15s;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
         }
 
-        .button-73:hover {
+        .button-73\:hover {
             background-color: #FFC229;
             box-shadow: #FF6314 0 -6px 8px inset;
-            transform: scale(1.125);
-        }
-
-        .button-73:active {
-            transform: scale(1.025);
-        }
-
-        @media (min-width: 768px) {
-            .button-73 {
-                font-size: 1.5rem;
-                padding: .75rem 2rem;
-            }
+            transform: scale(1.05);
         }
 
         h1 {
-            font-size: 70px;
+            font-size: 60px;
             font-weight: 600;
             font-family: 'Roboto', sans-serif;
             color: #b393d3;
             text-transform: uppercase;
-            text-shadow: 1px 1px 0px #957dad,
-                1px 2px 0px #957dad,
-                1px 3px 0px #957dad,
-                1px 4px 0px #957dad,
-                1px 5px 0px #957dad,
-                1px 6px 0px #957dad,
-                1px 10px 5px rgba(16, 16, 16, 0.5),
-                1px 15px 10px rgba(16, 16, 16, 0.4),
-                1px 20px 30px rgba(16, 16, 16, 0.3),
-                1px 25px 50px rgba(16, 16, 16, 0.2);
+            text-shadow: 1px 1px 0px #957dad, 1px 2px 0px #957dad, 1px 3px 0px #957dad;
         }
 
-        
+        \
     </style>
 @endsection
